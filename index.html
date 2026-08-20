@@ -1,0 +1,3001 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Math & Physics Solver</title>
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+
+body{
+    font-family:Arial,Helvetica,sans-serif;
+    background:#080a12;
+    color:#fff;
+    min-height:100vh;
+}
+
+button,input,select,textarea{
+    font:inherit;
+}
+
+button{
+    cursor:pointer;
+}
+
+.app{
+    display:flex;
+    min-height:100vh;
+}
+
+/* SIDEBAR */
+
+.sidebar{
+    width:270px;
+    background:#10131f;
+    border-right:1px solid #ffffff12;
+    padding:20px;
+    position:fixed;
+    left:0;
+    top:0;
+    bottom:0;
+    overflow:auto;
+}
+
+.logo{
+    font-size:26px;
+    font-weight:900;
+    margin-bottom:5px;
+    background:linear-gradient(90deg,#8b5cf6,#06b6d4);
+    color:transparent;
+    background-clip:text;
+    -webkit-background-clip:text;
+}
+
+.logoSub{
+    color:#666;
+    font-size:12px;
+    margin-bottom:25px;
+}
+
+.menuTitle{
+    color:#555;
+    font-size:11px;
+    text-transform:uppercase;
+    margin:18px 0 8px;
+}
+
+.menuBtn{
+    width:100%;
+    text-align:left;
+    border:0;
+    color:#bbb;
+    background:transparent;
+    padding:12px;
+    border-radius:10px;
+    margin:2px 0;
+}
+
+.menuBtn:hover,
+.menuBtn.active{
+    background:#8b5cf622;
+    color:#fff;
+}
+
+.main{
+    margin-left:270px;
+    width:calc(100% - 270px);
+    padding:25px;
+}
+
+/* HEADER */
+
+.top{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:25px;
+}
+
+.top h1{
+    font-size:30px;
+}
+
+.top p{
+    color:#777;
+    margin-top:5px;
+}
+
+.theme{
+    border:1px solid #ffffff12;
+    background:#151927;
+    color:#fff;
+    padding:10px 14px;
+    border-radius:10px;
+}
+
+/* CARDS */
+
+.card{
+    background:#111522;
+    border:1px solid #ffffff10;
+    border-radius:18px;
+    padding:20px;
+    margin-bottom:18px;
+    box-shadow:0 10px 40px #0005;
+}
+
+.card h2{
+    margin-bottom:15px;
+}
+
+.card h3{
+    margin:18px 0 10px;
+}
+
+/* CALCULATOR */
+
+.display{
+    width:100%;
+    min-height:90px;
+    background:#070910;
+    border:1px solid #ffffff10;
+    border-radius:14px;
+    color:#fff;
+    padding:18px;
+    font-size:27px;
+    text-align:right;
+    outline:none;
+}
+
+.answer{
+    color:#22d3ee;
+    font-size:20px;
+    min-height:28px;
+    text-align:right;
+    margin-top:8px;
+}
+
+.keys{
+    display:grid;
+    grid-template-columns:repeat(6,1fr);
+    gap:8px;
+    margin-top:15px;
+}
+
+.key{
+    border:0;
+    border-radius:10px;
+    background:#1a1f2d;
+    color:#fff;
+    padding:14px 5px;
+    font-size:16px;
+}
+
+.key:hover{
+    background:#272d3d;
+}
+
+.key.operator{
+    background:#312052;
+}
+
+.key.equal{
+    background:#7c3aed;
+}
+
+.key.danger{
+    background:#53202b;
+}
+
+.key.fraction{
+    background:#073c4c;
+}
+
+/* FORMS */
+
+.formGrid{
+    display:grid;
+    grid-template-columns:repeat(2,1fr);
+    gap:12px;
+}
+
+label{
+    display:block;
+    color:#aaa;
+    font-size:13px;
+    margin-bottom:5px;
+}
+
+input,select{
+    width:100%;
+    padding:12px;
+    border-radius:10px;
+    border:1px solid #ffffff12;
+    background:#080b13;
+    color:#fff;
+    outline:none;
+}
+
+input:focus,select:focus{
+    border-color:#8b5cf6;
+}
+
+.primary{
+    border:0;
+    border-radius:10px;
+    padding:12px 18px;
+    color:#fff;
+    background:linear-gradient(90deg,#7c3aed,#2563eb);
+    margin-top:14px;
+}
+
+.secondary{
+    border:0;
+    border-radius:10px;
+    padding:12px 18px;
+    color:#fff;
+    background:#252a38;
+    margin-top:14px;
+}
+
+/* RESULT */
+
+.result{
+    margin-top:18px;
+    padding:18px;
+    background:#070a11;
+    border-radius:13px;
+    border-left:4px solid #8b5cf6;
+}
+
+.result .big{
+    font-size:27px;
+    color:#22d3ee;
+    margin:7px 0;
+}
+
+.steps{
+    margin-top:12px;
+    color:#bbb;
+    line-height:1.8;
+}
+
+/* FORMULA */
+
+.formulaGrid{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:12px;
+}
+
+.formula{
+    padding:15px;
+    background:#171b28;
+    border-radius:12px;
+    border:1px solid #ffffff08;
+}
+
+.formula b{
+    display:block;
+    color:#22d3ee;
+    margin-bottom:8px;
+}
+
+.formula span{
+    color:#aaa;
+}
+
+/* FRACTION */
+
+.fractionBox{
+    display:flex;
+    align-items:center;
+    gap:8px;
+}
+
+.frac{
+    display:inline-flex;
+    flex-direction:column;
+    text-align:center;
+    vertical-align:middle;
+    line-height:1;
+}
+
+.frac .top{
+    border-bottom:2px solid #fff;
+    padding:2px 6px;
+    margin:0;
+}
+
+.frac .bottom{
+    padding:2px 6px;
+}
+
+/* UNIT */
+
+.unitGrid{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:12px;
+}
+
+/* MOBILE */
+
+@media(max-width:900px){
+
+.sidebar{
+    width:220px;
+}
+
+.main{
+    margin-left:220px;
+    width:calc(100% - 220px);
+}
+
+.formulaGrid{
+    grid-template-columns:repeat(2,1fr);
+}
+
+}
+
+@media(max-width:650px){
+
+.sidebar{
+    position:relative;
+    width:100%;
+    height:auto;
+    border-right:0;
+    border-bottom:1px solid #ffffff12;
+}
+
+.app{
+    display:block;
+}
+
+.main{
+    margin-left:0;
+    width:100%;
+    padding:15px;
+}
+
+.keys{
+    grid-template-columns:repeat(4,1fr);
+}
+
+.formGrid,
+.unitGrid,
+.formulaGrid{
+    grid-template-columns:1fr;
+}
+
+.top{
+    align-items:flex-start;
+}
+
+}
+</style>
+</head>
+
+<body>
+
+<div class="app">
+
+<aside class="sidebar">
+
+<div class="logo">
+MathPhysics
+</div>
+
+<div class="logoSub">
+MATHEMATICS & PHYSICS SOLVER
+</div>
+
+<div class="menuTitle">Tools</div>
+
+<button class="menuBtn active" onclick="showPage('calculator',this)">
+🧮 Scientific Calculator
+</button>
+
+<button class="menuBtn" onclick="showPage('fraction',this)">
+➗ Fractions
+</button>
+
+<button class="menuBtn" onclick="showPage('algebra',this)">
+🔢 Algebra
+</button>
+
+<button class="menuBtn" onclick="showPage('physics',this)">
+⚛️ Physics Solver
+</button>
+
+<button class="menuBtn" onclick="showPage('units',this)">
+🔄 Unit Converter
+</button>
+
+<div class="menuTitle">Physics</div>
+
+<button class="menuBtn" onclick="physicsPreset('motion')">
+🚗 Motion
+</button>
+
+<button class="menuBtn" onclick="physicsPreset('force')">
+💪 Force
+</button>
+
+<button class="menuBtn" onclick="physicsPreset('energy')">
+⚡ Energy
+</button>
+
+<button class="menuBtn" onclick="physicsPreset('electricity')">
+🔌 Electricity
+</button>
+
+<button class="menuBtn" onclick="physicsPreset('gravitation')">
+🌍 Gravitation
+</button>
+
+<button class="menuBtn" onclick="physicsPreset('waves')">
+〰️ Waves
+</button>
+
+<div class="menuTitle">Reference</div>
+
+<button class="menuBtn" onclick="showPage('formulas',this)">
+📚 Formula Library
+</button>
+
+</aside>
+
+
+<main class="main">
+
+<div class="top">
+
+<div>
+<h1 id="pageTitle">Scientific Calculator</h1>
+<p id="pageSubtitle">
+Calculate mathematical expressions instantly.
+</p>
+</div>
+
+<button class="theme" onclick="toggleTheme()">
+☀️ Theme
+</button>
+
+</div>
+
+
+<!-- CALCULATOR -->
+
+<section id="calculator" class="page">
+
+<div class="card">
+
+<h2>Scientific Calculator</h2>
+
+<input
+id="display"
+class="display"
+placeholder="Enter expression..."
+autocomplete="off"
+onkeydown="calculatorKeyboard(event)"
+>
+
+<div
+id="calcAnswer"
+class="answer">
+</div>
+
+<div class="keys">
+
+<button class="key danger" onclick="clearCalc()">AC</button>
+<button class="key" onclick="backspace()">⌫</button>
+<button class="key" onclick="insert('(')">(</button>
+<button class="key" onclick="insert(')')">)</button>
+<button class="key operator" onclick="insert('/')">÷</button>
+<button class="key operator" onclick="insert('*')">×</button>
+
+<button class="key" onclick="insert('7')">7</button>
+<button class="key" onclick="insert('8')">8</button>
+<button class="key" onclick="insert('9')">9</button>
+<button class="key operator" onclick="insert('-')">−</button>
+<button class="key" onclick="insert('sqrt(')">√</button>
+<button class="key" onclick="insert('^')">xʸ</button>
+
+<button class="key" onclick="insert('4')">4</button>
+<button class="key" onclick="insert('5')">5</button>
+<button class="key" onclick="insert('6')">6</button>
+<button class="key operator" onclick="insert('+')">+</button>
+<button class="key" onclick="insert('sin(')">sin</button>
+<button class="key" onclick="insert('cos(')">cos</button>
+
+<button class="key" onclick="insert('1')">1</button>
+<button class="key" onclick="insert('2')">2</button>
+<button class="key" onclick="insert('3')">3</button>
+<button class="key" onclick="insert('.')">.</button>
+<button class="key" onclick="insert('tan(')">tan</button>
+<button class="key" onclick="insert('log(')">log</button>
+
+<button class="key" onclick="insert('0')">0</button>
+<button class="key" onclick="insert('pi')">π</button>
+<button class="key" onclick="insert('e')">e</button>
+<button class="key fraction" onclick="fractionInput()">a/b</button>
+<button class="key" onclick="insert('ln(')">ln</button>
+<button class="key equal" onclick="calculate()">=</button>
+
+</div>
+
+<div class="result">
+
+<b>Examples</b>
+
+<div class="steps">
+
+• 25 + 37 × 2<br>
+• sqrt(144)<br>
+• (3/4) + (5/6)<br>
+• sin(30)<br>
+• 2^10<br>
+• log(100)
+
+</div>
+
+</div>
+
+</div>
+
+</section>
+
+
+<!-- FRACTION -->
+
+<section id="fraction" class="page" style="display:none">
+
+<div class="card">
+
+<h2>Fraction Calculator</h2>
+
+<div class="formGrid">
+
+<div>
+
+<label>First numerator</label>
+
+<input id="f1n" type="number" value="1">
+
+</div>
+
+<div>
+
+<label>First denominator</label>
+
+<input id="f1d" type="number" value="2">
+
+</div>
+
+<div>
+
+<label>Operation</label>
+
+<select id="fop">
+
+<option value="+">+</option>
+<option value="-">−</option>
+<option value="*">×</option>
+<option value="/">÷</option>
+
+</select>
+
+</div>
+
+<div>
+
+<label>Second numerator</label>
+
+<input id="f2n" type="number" value="1">
+
+</div>
+
+<div>
+
+<label>Second denominator</label>
+
+<input id="f2d" type="number" value="3">
+
+</div>
+
+</div>
+
+<button class="primary" onclick="calculateFraction()">
+Calculate Fraction
+</button>
+
+<div id="fractionResult"></div>
+
+</div>
+
+
+<div class="card">
+
+<h2>Fraction → Decimal</h2>
+
+<div class="formGrid">
+
+<input id="fdn" type="number" placeholder="Numerator">
+
+<input id="fdd" type="number" placeholder="Denominator">
+
+</div>
+
+<button class="primary" onclick="fractionDecimal()">
+Convert
+</button>
+
+<div id="fdResult"></div>
+
+</div>
+
+</section>
+
+
+<!-- ALGEBRA -->
+
+<section id="algebra" class="page" style="display:none">
+
+<div class="card">
+
+<h2>Algebra Solver</h2>
+
+<p style="color:#777;margin-bottom:15px">
+Solve a linear equation such as:
+<b style="color:#22d3ee">
+2x + 5 = 17
+</b>
+</p>
+
+<input
+id="equation"
+placeholder="Example: 2x + 5 = 17"
+>
+
+<button
+class="primary"
+onclick="solveLinear()">
+
+Solve Equation
+
+</button>
+
+<div id="algebraResult"></div>
+
+</div>
+
+
+<div class="card">
+
+<h2>Quadratic Equation</h2>
+
+<p style="color:#777;margin-bottom:15px">
+Solve ax² + bx + c = 0
+</p>
+
+<div class="formGrid">
+
+<div>
+<label>a</label>
+<input id="qa" type="number" value="1">
+</div>
+
+<div>
+<label>b</label>
+<input id="qb" type="number" value="-5">
+</div>
+
+<div>
+<label>c</label>
+<input id="qc" type="number" value="6">
+</div>
+
+</div>
+
+<button class="primary" onclick="quadratic()">
+Solve Quadratic
+</button>
+
+<div id="quadraticResult"></div>
+
+</div>
+
+</section>
+
+
+<!-- PHYSICS -->
+
+<section id="physics" class="page" style="display:none">
+
+<div class="card">
+
+<h2>Physics Solver</h2>
+
+<select
+id="physicsFormula"
+onchange="buildPhysics()">
+
+<option value="motion">
+Kinematics — v = u + at
+</option>
+
+<option value="motion2">
+Kinematics — s = ut + ½at²
+</option>
+
+<option value="motion3">
+Kinematics — v² = u² + 2as
+</option>
+
+<option value="force">
+Force — F = ma
+</option>
+
+<option value="momentum">
+Momentum — p = mv
+</option>
+
+<option value="work">
+Work — W = Fs
+</option>
+
+<option value="power">
+Power — P = W/t
+</option>
+
+<option value="kinetic">
+Kinetic Energy — KE = ½mv²
+</option>
+
+<option value="potential">
+Potential Energy — PE = mgh
+</option>
+
+<option value="density">
+Density — ρ = m/V
+</option>
+
+<option value="pressure">
+Pressure — P = F/A
+</option>
+
+<option value="electric">
+Ohm's Law — V = IR
+</option>
+
+<option value="electricPower">
+Electric Power — P = VI
+</option>
+
+<option value="charge">
+Charge — Q = It
+</option>
+
+<option value="frequency">
+Frequency — f = 1/T
+</option>
+
+<option value="wave">
+Wave — v = fλ
+</option>
+
+<option value="gravity">
+Gravitational Force — F = Gm₁m₂/r²
+</option>
+
+<option value="weight">
+Weight — W = mg
+</option>
+
+<option value="heat">
+Heat — Q = mcΔT
+</option>
+
+<option value="lens">
+Lens — 1/f = 1/v − 1/u
+</option>
+
+</select>
+
+<div
+id="physicsInputs"
+class="formGrid"
+style="margin-top:15px">
+</div>
+
+<button class="primary" onclick="solvePhysics()">
+Solve Physics
+</button>
+
+<div id="physicsResult"></div>
+
+</div>
+
+</section>
+
+
+<!-- UNITS -->
+
+<section id="units" class="page" style="display:none">
+
+<div class="card">
+
+<h2>Unit Converter</h2>
+
+<div class="formGrid">
+
+<div>
+
+<label>Category</label>
+
+<select id="unitCategory" onchange="loadUnits()">
+
+<option value="length">Length</option>
+<option value="mass">Mass</option>
+<option value="time">Time</option>
+<option value="speed">Speed</option>
+<option value="temperature">Temperature</option>
+<option value="area">Area</option>
+<option value="volume">Volume</option>
+
+</select>
+
+</div>
+
+<div>
+
+<label>Value</label>
+
+<input id="unitValue" type="number" value="1">
+
+</div>
+
+<div>
+
+<label>From</label>
+
+<select id="unitFrom"></select>
+
+</div>
+
+<div>
+
+<label>To</label>
+
+<select id="unitTo"></select>
+
+</div>
+
+</div>
+
+<button class="primary" onclick="convertUnit()">
+Convert
+</button>
+
+<div id="unitResult"></div>
+
+</div>
+
+</section>
+
+
+<!-- FORMULAS -->
+
+<section id="formulas" class="page" style="display:none">
+
+<div class="card">
+
+<h2>Mathematics Formula Library</h2>
+
+<div class="formulaGrid">
+
+<div class="formula">
+<b>Pythagoras</b>
+<span>a² + b² = c²</span>
+</div>
+
+<div class="formula">
+<b>Quadratic</b>
+<span>x = (−b ± √(b²−4ac))/2a</span>
+</div>
+
+<div class="formula">
+<b>Circle Area</b>
+<span>A = πr²</span>
+</div>
+
+<div class="formula">
+<b>Circle Circumference</b>
+<span>C = 2πr</span>
+</div>
+
+<div class="formula">
+<b>Triangle Area</b>
+<span>A = ½bh</span>
+</div>
+
+<div class="formula">
+<b>Rectangle Area</b>
+<span>A = lw</span>
+</div>
+
+<div class="formula">
+<b>Simple Interest</b>
+<span>SI = PRT/100</span>
+</div>
+
+<div class="formula">
+<b>Percentage</b>
+<span>Percentage = Part/Whole × 100</span>
+</div>
+
+<div class="formula">
+<b>Distance</b>
+<span>d = √((x₂−x₁)²+(y₂−y₁)²)</span>
+</div>
+
+</div>
+
+</div>
+
+
+<div class="card">
+
+<h2>Physics Formula Library</h2>
+
+<div class="formulaGrid">
+
+<div class="formula">
+<b>Velocity</b>
+<span>v = u + at</span>
+</div>
+
+<div class="formula">
+<b>Displacement</b>
+<span>s = ut + ½at²</span>
+</div>
+
+<div class="formula">
+<b>Motion</b>
+<span>v² = u² + 2as</span>
+</div>
+
+<div class="formula">
+<b>Force</b>
+<span>F = ma</span>
+</div>
+
+<div class="formula">
+<b>Momentum</b>
+<span>p = mv</span>
+</div>
+
+<div class="formula">
+<b>Work</b>
+<span>W = Fs</span>
+</div>
+
+<div class="formula">
+<b>Power</b>
+<span>P = W/t</span>
+</div>
+
+<div class="formula">
+<b>Kinetic Energy</b>
+<span>KE = ½mv²</span>
+</div>
+
+<div class="formula">
+<b>Potential Energy</b>
+<span>PE = mgh</span>
+</div>
+
+<div class="formula">
+<b>Density</b>
+<span>ρ = m/V</span>
+</div>
+
+<div class="formula">
+<b>Pressure</b>
+<span>P = F/A</span>
+</div>
+
+<div class="formula">
+<b>Ohm's Law</b>
+<span>V = IR</span>
+</div>
+
+<div class="formula">
+<b>Electric Power</b>
+<span>P = VI</span>
+</div>
+
+<div class="formula">
+<b>Charge</b>
+<span>Q = It</span>
+</div>
+
+<div class="formula">
+<b>Wave Speed</b>
+<span>v = fλ</span>
+</div>
+
+<div class="formula">
+<b>Frequency</b>
+<span>f = 1/T</span>
+</div>
+
+<div class="formula">
+<b>Heat</b>
+<span>Q = mcΔT</span>
+</div>
+
+<div class="formula">
+<b>Weight</b>
+<span>W = mg</span>
+</div>
+
+</div>
+
+</div>
+
+</section>
+
+
+</main>
+
+</div>
+
+
+<script>
+
+/* =====================================================
+PAGE NAVIGATION
+===================================================== */
+
+function showPage(
+page,
+button=null
+){
+
+document
+.querySelectorAll(".page")
+.forEach(p=>{
+p.style.display="none";
+});
+
+document
+.getElementById(page)
+.style.display="block";
+
+document
+.querySelectorAll(".menuBtn")
+.forEach(b=>{
+b.classList.remove("active");
+});
+
+if(button)
+button.classList.add("active");
+
+const titles={
+calculator:[
+"Scientific Calculator",
+"Calculate mathematical expressions instantly."
+],
+fraction:[
+"Fraction Calculator",
+"Work with fractions accurately."
+],
+algebra:[
+"Algebra Solver",
+"Solve equations and quadratic expressions."
+],
+physics:[
+"Physics Solver",
+"Calculate common physics equations."
+],
+units:[
+"Unit Converter",
+"Convert common scientific units."
+],
+formulas:[
+"Formula Library",
+"Mathematics and physics reference."
+]
+};
+
+document
+.getElementById("pageTitle")
+.textContent=titles[page][0];
+
+document
+.getElementById("pageSubtitle")
+.textContent=titles[page][1];
+
+}
+
+
+/* =====================================================
+CALCULATOR
+===================================================== */
+
+const display =
+document.getElementById(
+"display"
+);
+
+function insert(value){
+
+display.value += value;
+
+display.focus();
+
+}
+
+function clearCalc(){
+
+display.value="";
+
+document
+.getElementById(
+"calcAnswer"
+)
+.textContent="";
+
+}
+
+function backspace(){
+
+display.value =
+display.value.slice(
+0,
+-1
+);
+
+}
+
+function calculatorKeyboard(e){
+
+if(e.key==="Enter"){
+
+e.preventDefault();
+
+calculate();
+
+}
+
+}
+
+function calculate(){
+
+let expression =
+display.value.trim();
+
+if(!expression)return;
+
+try{
+
+let result =
+evaluateExpression(
+expression
+);
+
+document
+.getElementById(
+"calcAnswer"
+)
+textContent =
+"= "+formatNumber(result);
+
+}catch(error){
+
+document
+.getElementById(
+"calcAnswer"
+)
+textContent =
+"Invalid expression";
+
+}
+
+}
+
+
+function evaluateExpression(expr){
+
+expr =
+expr
+.replaceAll("π","Math.PI")
+.replace(/\bpi\b/gi,"Math.PI")
+.replace(/\be\b/g,"Math.E");
+
+expr =
+expr.replace(
+/sqrt\s*\(/gi,
+"Math.sqrt("
+);
+
+expr =
+expr.replace(
+/sin\s*\(/gi,
+"Math.sin("
+);
+
+expr =
+expr.replace(
+/cos\s*\(/gi,
+"Math.cos("
+);
+
+expr =
+expr.replace(
+/tan\s*\(/gi,
+"Math.tan("
+);
+
+expr =
+expr.replace(
+/ln\s*\(/gi,
+"Math.log("
+);
+
+expr =
+expr.replace(
+/log\s*\(/gi,
+"Math.log10("
+);
+
+expr =
+expr.replace(
+/(\d+(?:\.\d+)?)\s*\^\s*(\d+(?:\.\d+)?)/g,
+"Math.pow($1,$2)"
+);
+
+/*
+Convert remaining ^ expressions
+*/
+
+expr =
+expr.replace(
+/\^/g,
+"**"
+);
+
+
+/*
+Convert simple fractions.
+*/
+
+expr =
+expr.replace(
+/(\d+(?:\.\d+)?)\s*\/\s*(\d+(?:\.\d+)?)/g,
+"($1/$2)"
+);
+
+
+/*
+Degree trigonometry.
+*/
+
+expr =
+expr.replace(
+/Math\.sin\(([^()]*)\)/g,
+"Math.sin(($1)*Math.PI/180)"
+);
+
+expr =
+expr.replace(
+/Math\.cos\(([^()]*)\)/g,
+"Math.cos(($1)*Math.PI/180)"
+);
+
+expr =
+expr.replace(
+/Math\.tan\(([^()]*)\)/g,
+"Math.tan(($1)*Math.PI/180)"
+);
+
+
+/*
+Allow only mathematical characters.
+*/
+
+if(
+!/^[0-9+\-*/().,%\sA-Za-z_*]+$/.test(
+expr
+)
+){
+
+throw new Error();
+
+}
+
+
+/*
+Evaluate.
+*/
+
+return Function(
+'"use strict";return ('+
+expr+
+')'
+)();
+
+}
+
+
+function formatNumber(n){
+
+if(
+typeof n!=="number" ||
+!Number.isFinite(n)
+){
+
+return String(n);
+
+}
+
+if(
+Math.abs(n-Math.round(n))
+<1e-10
+){
+
+return String(
+Math.round(n)
+);
+
+}
+
+return Number(
+n.toFixed(12)
+).toString();
+
+}
+
+
+/* =====================================================
+FRACTIONS
+===================================================== */
+
+function gcd(a,b){
+
+a=Math.abs(a);
+b=Math.abs(b);
+
+while(b){
+
+let t=b;
+
+b=a%b;
+
+a=t;
+
+}
+
+return a;
+
+}
+
+
+function reduceFraction(
+n,
+d
+){
+
+if(d===0)
+throw new Error(
+"Denominator cannot be zero."
+);
+
+if(d<0){
+
+n=-n;
+
+d=-d;
+
+}
+
+let g=gcd(n,d);
+
+return [
+n/g,
+d/g
+];
+
+}
+
+
+function calculateFraction(){
+
+let a=
+Number(
+document.getElementById("f1n").value
+);
+
+let b=
+Number(
+document.getElementById("f1d").value
+);
+
+let c=
+Number(
+document.getElementById("f2n").value
+);
+
+let d=
+Number(
+document.getElementById("f2d").value
+);
+
+let op=
+document.getElementById("fop").value;
+
+if(!b||!d){
+
+document.getElementById(
+"fractionResult"
+).innerHTML=
+errorBox(
+"Denominator cannot be zero."
+);
+
+return;
+
+}
+
+let n,den;
+
+if(op==="+"){
+
+n=a*d+c*b;
+den=b*d;
+
+}
+
+if(op==="-"){
+
+n=a*d-c*b;
+den=b*d;
+
+}
+
+if(op==="*"){
+
+n=a*c;
+den=b*d;
+
+}
+
+if(op==="/"){
+
+if(c===0){
+
+document.getElementById(
+"fractionResult"
+).innerHTML=
+errorBox(
+"Cannot divide by zero."
+);
+
+return;
+
+}
+
+n=a*d;
+den=b*c;
+
+}
+
+let reduced =
+reduceFraction(
+n,
+den
+);
+
+let decimal =
+n/den;
+
+document.getElementById(
+"fractionResult"
+).innerHTML=`
+
+<div class="result">
+
+<div class="big">
+${reduced[0]}/${reduced[1]}
+</div>
+
+<div class="steps">
+
+Decimal:
+${formatNumber(decimal)}
+
+<br>
+
+Calculation:
+(${a}/${b})
+${op}
+(${c}/${d})
+=
+${n}/${den}
+
+</div>
+
+</div>
+
+`;
+
+}
+
+
+function fractionDecimal(){
+
+let n=
+Number(
+document.getElementById(
+"fdn"
+).value
+);
+
+let d=
+Number(
+document.getElementById(
+"fdd"
+).value
+);
+
+if(!d){
+
+document.getElementById(
+"fdResult"
+).innerHTML=
+errorBox(
+"Denominator cannot be zero."
+);
+
+return;
+
+}
+
+let r=
+reduceFraction(n,d);
+
+document.getElementById(
+"fdResult"
+).innerHTML=`
+
+<div class="result">
+
+<div class="big">
+${r[0]}/${r[1]}
+</div>
+
+Decimal:
+${formatNumber(n/d)}
+
+</div>
+
+`;
+
+}
+
+
+function fractionInput(){
+
+let value =
+prompt(
+"Enter fraction (example: 3/4)"
+);
+
+if(!value)return;
+
+if(
+!value.includes("/")
+){
+
+display.value += value;
+
+return;
+
+}
+
+display.value +=
+"("+value+")";
+
+}
+
+
+/* =====================================================
+ALGEBRA
+===================================================== */
+
+function solveLinear(){
+
+let eq =
+document
+.getElementById(
+"equation"
+)
+.value
+.replace(/\s/g,"");
+
+if(!eq.includes("=")){
+
+document.getElementById(
+"algebraResult"
+).innerHTML=
+errorBox(
+"Use an equation containing ="
+);
+
+return;
+
+}
+
+let parts =
+eq.split("=");
+
+let left=parts[0];
+
+let right=parts[1];
+
+
+/*
+Find coefficient of x.
+*/
+
+function coefficients(
+expression
+){
+
+expression =
+expression.replace(
+/-/g,
+"+-"
+);
+
+let terms =
+expression.split("+");
+
+let x=0;
+let constant=0;
+
+terms.forEach(term=>{
+
+if(!term) return;
+
+if(
+term.includes("x")
+){
+
+let coefficient =
+term.replace("x","");
+
+if(
+coefficient==="" ||
+coefficient==="+"
+)
+coefficient=1;
+
+if(coefficient==="-")
+coefficient=-1;
+
+x +=
+Number(coefficient);
+
+}else{
+
+constant +=
+Number(term);
+
+}
+
+});
+
+return {
+x,
+constant
+};
+
+}
+
+try{
+
+let L =
+coefficients(left);
+
+let R =
+coefficients(right);
+
+let coefficient =
+L.x-R.x;
+
+let constant =
+R.constant-L.constant;
+
+if(coefficient===0){
+
+document.getElementById(
+"algebraResult"
+).innerHTML=
+errorBox(
+"No unique solution."
+);
+
+return;
+
+}
+
+let x =
+constant/coefficient;
+
+document.getElementById(
+"algebraResult"
+).innerHTML=`
+
+<div class="result">
+
+<div class="big">
+x = ${formatNumber(x)}
+</div>
+
+<div class="steps">
+
+Step 1:
+Collect x terms.
+
+<br>
+
+Step 2:
+Move constants to the other side.
+
+<br>
+
+Step 3:
+Divide by the coefficient of x.
+
+<br>
+
+Therefore:
+
+<b>
+x = ${formatNumber(x)}
+</b>
+
+</div>
+
+</div>
+
+`;
+
+}catch(e){
+
+document.getElementById(
+"algebraResult"
+).innerHTML=
+errorBox(
+"Could not understand equation."
+);
+
+}
+
+}
+
+
+/* =====================================================
+QUADRATIC
+===================================================== */
+
+function quadratic(){
+
+let a=
+Number(
+document.getElementById("qa").value
+);
+
+let b=
+Number(
+document.getElementById("qb").value
+);
+
+let c=
+Number(
+document.getElementById("qc").value
+);
+
+if(a===0){
+
+document.getElementById(
+"quadraticResult"
+).innerHTML=
+errorBox(
+"a cannot be zero."
+);
+
+return;
+
+}
+
+let D=
+b*b-4*a*c;
+
+let html="";
+
+if(D>0){
+
+let x1=
+(-b+Math.sqrt(D))/(2*a);
+
+let x2=
+(-b-Math.sqrt(D))/(2*a);
+
+html=`
+
+<div class="big">
+
+x₁ = ${formatNumber(x1)}
+<br>
+x₂ = ${formatNumber(x2)}
+
+</div>
+
+`;
+
+}
+
+else if(D===0){
+
+let x=
+-b/(2*a);
+
+html=`
+
+<div class="big">
+
+x = ${formatNumber(x)}
+
+</div>
+
+`;
+
+}
+
+else{
+
+let real =
+-b/(2*a);
+
+let imaginary =
+Math.sqrt(-D)/(2*a);
+
+html=`
+
+<div class="big">
+
+x₁ =
+${formatNumber(real)}
++
+${formatNumber(imaginary)}i
+
+<br>
+
+x₂ =
+${formatNumber(real)}
+−
+${formatNumber(imaginary)}i
+
+</div>
+
+`;
+
+}
+
+document.getElementById(
+"quadraticResult"
+).innerHTML=`
+
+<div class="result">
+
+<b>Discriminant</b>
+
+<div class="big">
+D = ${formatNumber(D)}
+</div>
+
+${html}
+
+</div>
+
+`;
+
+}
+
+
+/* =====================================================
+PHYSICS
+===================================================== */
+
+const physicsData={
+
+motion:{
+title:"Kinematics — v = u + at",
+fields:[
+["u","Initial velocity (m/s)"],
+["a","Acceleration (m/s²)"],
+["t","Time (s)"]
+]
+},
+
+motion2:{
+title:"Kinematics — s = ut + ½at²",
+fields:[
+["u","Initial velocity (m/s)"],
+["a","Acceleration (m/s²)"],
+["t","Time (s)"]
+]
+},
+
+motion3:{
+title:"Kinematics — v² = u² + 2as",
+fields:[
+["u","Initial velocity (m/s)"],
+["a","Acceleration (m/s²)"],
+["s","Displacement (m)"]
+]
+},
+
+force:{
+title:"Force — F = ma",
+fields:[
+["m","Mass (kg)"],
+["a","Acceleration (m/s²)"]
+]
+},
+
+momentum:{
+title:"Momentum — p = mv",
+fields:[
+["m","Mass (kg)"],
+["v","Velocity (m/s)"]
+]
+},
+
+work:{
+title:"Work — W = Fs",
+fields:[
+["F","Force (N)"],
+["s","Displacement (m)"]
+]
+},
+
+power:{
+title:"Power — P = W/t",
+fields:[
+["W","Work (J)"],
+["t","Time (s)"]
+]
+},
+
+kinetic:{
+title:"Kinetic Energy — KE = ½mv²",
+fields:[
+["m","Mass (kg)"],
+["v","Velocity (m/s)"]
+]
+},
+
+potential:{
+title:"Potential Energy — PE = mgh",
+fields:[
+["m","Mass (kg)"],
+["g","Gravity (m/s²), usually 9.8"],
+["h","Height (m)"]
+]
+},
+
+density:{
+title:"Density — ρ = m/V",
+fields:[
+["m","Mass (kg)"],
+["V","Volume (m³)"]
+]
+},
+
+pressure:{
+title:"Pressure — P = F/A",
+fields:[
+["F","Force (N)"],
+["A","Area (m²)"]
+]
+},
+
+electric:{
+title:"Ohm's Law — V = IR",
+fields:[
+["I","Current (A)"],
+["R","Resistance (Ω)"]
+]
+},
+
+electricPower:{
+title:"Electric Power — P = VI",
+fields:[
+["V","Voltage (V)"],
+["I","Current (A)"]
+]
+},
+
+charge:{
+title:"Charge — Q = It",
+fields:[
+["I","Current (A)"],
+["t","Time (s)"]
+]
+},
+
+frequency:{
+title:"Frequency — f = 1/T",
+fields:[
+["T","Time period (s)"]
+]
+},
+
+wave:{
+title:"Wave — v = fλ",
+fields:[
+["f","Frequency (Hz)"],
+["lambda","Wavelength (m)"]
+]
+},
+
+gravity:{
+title:"Gravitational Force — F = Gm₁m₂/r²",
+fields:[
+["m1","Mass 1 (kg)"],
+["m2","Mass 2 (kg)"],
+["r","Distance (m)"]
+]
+},
+
+weight:{
+title:"Weight — W = mg",
+fields:[
+["m","Mass (kg)"],
+["g","Gravity (m/s²)"]
+]
+},
+
+heat:{
+title:"Heat — Q = mcΔT",
+fields:[
+["m","Mass (kg)"],
+["c","Specific heat capacity"],
+["dt","Temperature change (°C)"]
+]
+},
+
+lens:{
+title:"Lens — 1/f = 1/v − 1/u",
+fields:[
+["u","Object distance"],
+["v","Image distance"]
+]
+}
+
+};
+
+
+function buildPhysics(){
+
+let type =
+document.getElementById(
+"physicsFormula"
+).value;
+
+let info =
+physicsData[type];
+
+let box =
+document.getElementById(
+"physicsInputs"
+);
+
+box.innerHTML="";
+
+info.fields.forEach(
+field=>{
+
+box.innerHTML += `
+
+<div>
+
+<label>
+${field[1]}
+</label>
+
+<input
+id="p_${field[0]}"
+type="number"
+step="any"
+placeholder="${field[0]}"
+>
+
+</div>
+
+`;
+
+});
+
+}
+
+
+function getP(id){
+
+let element =
+document.getElementById(
+"p_"+id
+);
+
+if(!element)return null;
+
+if(
+element.value === ""
+)return null;
+
+return Number(
+element.value
+);
+
+}
+
+
+function solvePhysics(){
+
+let type =
+document.getElementById(
+"physicsFormula"
+).value;
+
+let r;
+
+try{
+
+switch(type){
+
+case "motion":{
+
+let u=getP("u");
+let a=getP("a");
+let t=getP("t");
+
+if(
+u===null ||
+a===null ||
+t===null
+)
+throw 1;
+
+r=u+a*t;
+
+showPhysicsResult(
+"Final velocity",
+r,
+"m/s",
+`v = u + at<br>
+v = ${u} + (${a} × ${t})`
+);
+
+break;
+
+}
+
+
+case "motion2":{
+
+let u=getP("u");
+let a=getP("a");
+let t=getP("t");
+
+if(
+u===null ||
+a===null ||
+t===null
+)
+throw 1;
+
+r=u*t+0.5*a*t*t;
+
+showPhysicsResult(
+"Displacement",
+r,
+"m",
+`s = ut + ½at²<br>
+s = (${u} × ${t}) + ½(${a})(${t})²`
+);
+
+break;
+
+}
+
+
+case "motion3":{
+
+let u=getP("u");
+let a=getP("a");
+let s=getP("s");
+
+if(
+u===null ||
+a===null ||
+s===null
+)
+throw 1;
+
+r=Math.sqrt(
+u*u+2*a*s
+);
+
+showPhysicsResult(
+"Final velocity",
+r,
+"m/s",
+`v² = u² + 2as`
+);
+
+break;
+
+}
+
+
+case "force":{
+
+let m=getP("m");
+let a=getP("a");
+
+if(m===null||a===null)
+throw 1;
+
+r=m*a;
+
+showPhysicsResult(
+"Force",
+r,
+"N",
+`F = ma<br>
+F = ${m} × ${a}`
+);
+
+break;
+
+}
+
+
+case "momentum":{
+
+let m=getP("m");
+let v=getP("v");
+
+if(m===null||v===null)
+throw 1;
+
+r=m*v;
+
+showPhysicsResult(
+"Momentum",
+r,
+"kg·m/s",
+`p = mv`
+);
+
+break;
+
+}
+
+
+case "work":{
+
+let F=getP("F");
+let s=getP("s");
+
+if(F===null||s===null)
+throw 1;
+
+r=F*s;
+
+showPhysicsResult(
+"Work",
+r,
+"J",
+`W = Fs`
+);
+
+break;
+
+}
+
+
+case "power":{
+
+let W=getP("W");
+let t=getP("t");
+
+if(W===null||t===null||t===0)
+throw 1;
+
+r=W/t;
+
+showPhysicsResult(
+"Power",
+r,
+"W",
+`P = W/t`
+);
+
+break;
+
+}
+
+
+case "kinetic":{
+
+let m=getP("m");
+let v=getP("v");
+
+if(m===null||v===null)
+throw 1;
+
+r=.5*m*v*v;
+
+showPhysicsResult(
+"Kinetic Energy",
+r,
+"J",
+`KE = ½mv²`
+);
+
+break;
+
+}
+
+
+case "potential":{
+
+let m=getP("m");
+let g=getP("g");
+let h=getP("h");
+
+if(m===null||g===null||h===null)
+throw 1;
+
+r=m*g*h;
+
+showPhysicsResult(
+"Potential Energy",
+r,
+"J",
+`PE = mgh`
+);
+
+break;
+
+}
+
+
+case "density":{
+
+let m=getP("m");
+let V=getP("V");
+
+if(m===null||V===null||V===0)
+throw 1;
+
+r=m/V;
+
+showPhysicsResult(
+"Density",
+r,
+"kg/m³",
+`ρ = m/V`
+);
+
+break;
+
+}
+
+
+case "pressure":{
+
+let F=getP("F");
+let A=getP("A");
+
+if(F===null||A===null||A===0)
+throw 1;
+
+r=F/A;
+
+showPhysicsResult(
+"Pressure",
+r,
+"Pa",
+`P = F/A`
+);
+
+break;
+
+}
+
+
+case "electric":{
+
+let I=getP("I");
+let R=getP("R");
+
+if(I===null||R===null)
+throw 1;
+
+r=I*R;
+
+showPhysicsResult(
+"Voltage",
+r,
+"V",
+`V = IR`
+);
+
+break;
+
+}
+
+
+case "electricPower":{
+
+let V=getP("V");
+let I=getP("I");
+
+if(V===null||I===null)
+throw 1;
+
+r=V*I;
+
+showPhysicsResult(
+"Power",
+r,
+"W",
+`P = VI`
+);
+
+break;
+
+}
+
+
+case "charge":{
+
+let I=getP("I");
+let t=getP("t");
+
+if(I===null||t===null)
+throw 1;
+
+r=I*t;
+
+showPhysicsResult(
+"Charge",
+r,
+"C",
+`Q = It`
+);
+
+break;
+
+}
+
+
+case "frequency":{
+
+let T=getP("T");
+
+if(T===null||T===0)
+throw 1;
+
+r=1/T;
+
+showPhysicsResult(
+"Frequency",
+r,
+"Hz",
+`f = 1/T`
+);
+
+break;
+
+}
+
+
+case "wave":{
+
+let f=getP("f");
+let lambda=getP("lambda");
+
+if(
+f===null ||
+lambda===null
+)
+throw 1;
+
+r=f*lambda;
+
+showPhysicsResult(
+"Wave velocity",
+r,
+"m/s",
+`v = fλ`
+);
+
+break;
+
+}
+
+
+case "gravity":{
+
+let m1=getP("m1");
+let m2=getP("m2");
+let distance=getP("r");
+
+if(
+m1===null||
+m2===null||
+distance===null||
+distance===0
+)
+throw 1;
+
+const G=
+6.67430e-11;
+
+r=
+G*m1*m2/
+(distance*distance);
+
+showPhysicsResult(
+"Gravitational Force",
+r,
+"N",
+`F = Gm₁m₂/r²<br>
+G = 6.67430 × 10⁻¹¹`
+);
+
+break;
+
+}
+
+
+case "weight":{
+
+let m=getP("m");
+let g=getP("g");
+
+if(m===null||g===null)
+throw 1;
+
+r=m*g;
+
+showPhysicsResult(
+"Weight",
+r,
+"N",
+`W = mg`
+);
+
+break;
+
+}
+
+
+case "heat":{
+
+let m=getP("m");
+let c=getP("c");
+let dt=getP("dt");
+
+if(
+m===null||
+c===null||
+dt===null
+)
+throw 1;
+
+r=m*c*dt;
+
+showPhysicsResult(
+"Heat Energy",
+r,
+"J",
+`Q = mcΔT`
+);
+
+break;
+
+}
+
+
+case "lens":{
+
+let u=getP("u");
+let v=getP("v");
+
+if(
+u===null||
+v===null
+)
+throw 1;
+
+let f=
+1/
+(
+1/v -
+1/u
+);
+
+showPhysicsResult(
+"Focal Length",
+f,
+"units",
+`1/f = 1/v − 1/u`
+);
+
+break;
+
+}
+
+}
+
+}catch(e){
+
+document.getElementById(
+"physicsResult"
+).innerHTML=
+errorBox(
+"Please enter all required values correctly."
+);
+
+}
+
+}
+
+
+function showPhysicsResult(
+name,
+value,
+unit,
+steps
+){
+
+document.getElementById(
+"physicsResult"
+).innerHTML=`
+
+<div class="result">
+
+<div>
+${name}
+</div>
+
+<div class="big">
+
+${formatNumber(value)}
+${unit}
+
+</div>
+
+<div class="steps">
+
+${steps}
+
+</div>
+
+</div>
+
+`;
+
+}
+
+
+/* =====================================================
+PHYSICS PRESETS
+===================================================== */
+
+function physicsPreset(
+type
+){
+
+showPage(
+"physics"
+);
+
+let select =
+document.getElementById(
+"physicsFormula"
+);
+
+if(type==="motion")
+select.value="motion";
+
+if(type==="force")
+select.value="force";
+
+if(type==="energy")
+select.value="kinetic";
+
+if(type==="electricity")
+select.value="electric";
+
+if(type==="gravitation")
+select.value="gravity";
+
+if(type==="waves")
+select.value="wave";
+
+buildPhysics();
+
+}
+
+
+/* =====================================================
+UNIT CONVERTER
+===================================================== */
+
+const units={
+
+length:{
+m:1,
+km:1000,
+cm:.01,
+mm:.001,
+mile:1609.344,
+yard:.9144,
+foot:.3048,
+inch:.0254
+},
+
+mass:{
+kg:1,
+g:.001,
+mg:.000001,
+lb:.45359237,
+ton:1000
+},
+
+time:{
+s:1,
+min:60,
+hour:3600,
+day:86400
+},
+
+speed:{
+"m/s":1,
+"km/h":1000/3600,
+"mph":1609.344/3600
+},
+
+area:{
+"m²":1,
+"cm²":.0001,
+"km²":1000000,
+"ft²":.09290304
+},
+
+volume:{
+"m³":1,
+"cm³":.000001,
+"litre":.001,
+"ml":.000001
+},
+
+temperature:{
+"C":"C",
+"F":"F",
+"K":"K"
+}
+
+};
+
+
+function loadUnits(){
+
+let category =
+document.getElementById(
+"unitCategory"
+).value;
+
+let from =
+document.getElementById(
+"unitFrom"
+);
+
+let to =
+document.getElementById(
+"unitTo"
+);
+
+from.innerHTML="";
+to.innerHTML="";
+
+Object.keys(
+units[category]
+).forEach(u=>{
+
+from.innerHTML +=
+`<option>${u}</option>`;
+
+to.innerHTML +=
+`<option>${u}</option>`;
+
+});
+
+}
+
+
+function convertUnit(){
+
+let category =
+document.getElementById(
+"unitCategory"
+).value;
+
+let value =
+Number(
+document.getElementById(
+"unitValue"
+).value
+);
+
+let from =
+document.getElementById(
+"unitFrom"
+).value;
+
+let to =
+document.getElementById(
+"unitTo"
+).value;
+
+let result;
+
+if(category==="temperature"){
+
+let c;
+
+if(from==="C")
+c=value;
+
+if(from==="F")
+c=(value-32)*5/9;
+
+if(from==="K")
+c=value-273.15;
+
+if(to==="C")
+result=c;
+
+if(to==="F")
+result=c*9/5+32;
+
+if(to==="K")
+result=c+273.15;
+
+}else{
+
+let base =
+value*units[category][from];
+
+result =
+base/units[category][to];
+
+}
+
+document.getElementById(
+"unitResult"
+).innerHTML=`
+
+<div class="result">
+
+<div class="big">
+
+${formatNumber(result)}
+${to}
+
+</div>
+
+${value} ${from}
+=
+${formatNumber(result)}
+${to}
+
+</div>
+
+`;
+
+}
+
+
+/* =====================================================
+THEME
+===================================================== */
+
+function toggleTheme(){
+
+document.body.classList.toggle(
+"light"
+);
+
+if(
+document.body.classList.contains(
+"light"
+)
+){
+
+document.body.style.background=
+"#eef1f7";
+
+document.body.style.color=
+"#111";
+
+}else{
+
+document.body.style.background=
+"#080a12";
+
+document.body.style.color=
+"#fff";
+
+}
+
+}
+
+
+/* =====================================================
+ERROR
+===================================================== */
+
+function errorBox(text){
+
+return `
+
+<div class="result"
+style="border-color:#ef4444">
+
+<span style="color:#ef4444">
+
+${escapeHTML(text)}
+
+</span>
+
+</div>
+
+` ;
+
+}
+
+
+/* =====================================================
+INITIALIZE
+===================================================== */
+
+buildPhysics();
+
+loadUnits();
+
+</script>
+
+</body>
+</html>
